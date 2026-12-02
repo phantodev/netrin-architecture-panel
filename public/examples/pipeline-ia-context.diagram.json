@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "kind": "context",
+  "meta": {
+    "id": "pipeline-ia-context",
+    "name": "Pipeline IA — Análise de Processos",
+    "domain": "Nucleus",
+    "description": "Contexto do pipeline de análise de processos com worker, filas e integrações BGC.",
+    "owner": "Carlos B."
+  },
+  "boundaries": [
+    {
+      "id": "boundary-netrin",
+      "label": "Netrin",
+      "elementIds": [
+        "process-analysis-api",
+        "rabbitmq",
+        "postgres-ia",
+        "analysis-worker"
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "id": "worker-bgc",
+      "name": "Worker .NET (BGC)",
+      "description": "Processamento background check",
+      "category": "app",
+      "technology": ".NET"
+    },
+    {
+      "id": "mongo-bgc",
+      "name": "Mongo BGC / SafePartner",
+      "description": "Dados operacionais BGC",
+      "category": "store",
+      "technology": "MongoDB"
+    },
+    {
+      "id": "postgres-bgc",
+      "name": "Postgres BGC",
+      "description": "Dados relacionais BGC",
+      "category": "store",
+      "technology": "PostgreSQL"
+    },
+    {
+      "id": "dotnet-api-client",
+      "name": ".NET API",
+      "description": "Cliente / integração",
+      "category": "external",
+      "technology": ".NET"
+    },
+    {
+      "id": "process-analysis-api",
+      "name": "Process Analysis API",
+      "description": "API de análise de processos",
+      "category": "app",
+      "technology": "NestJS",
+      "boundaryId": "boundary-netrin"
+    },
+    {
+      "id": "rabbitmq",
+      "name": "RabbitMQ",
+      "description": "Fila de jobs",
+      "category": "store",
+      "technology": "RabbitMQ",
+      "boundaryId": "boundary-netrin"
+    },
+    {
+      "id": "postgres-ia",
+      "name": "Postgres IA",
+      "description": "Persistência do pipeline",
+      "category": "store",
+      "technology": "PostgreSQL",
+      "boundaryId": "boundary-netrin"
+    },
+    {
+      "id": "analysis-worker",
+      "name": "Analysis Worker",
+      "description": "Consumidor de jobs",
+      "category": "app",
+      "technology": "Node.js",
+      "boundaryId": "boundary-netrin"
+    },
+    {
+      "id": "langfuse",
+      "name": "Langfuse",
+      "description": "Observability",
+      "category": "external",
+      "technology": "SaaS"
+    },
+    {
+      "id": "openai-batch",
+      "name": "OpenAI Batch",
+      "description": "Batch API",
+      "category": "external",
+      "technology": "OpenAI"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "dotnet-api-client",
+      "to": "process-analysis-api",
+      "label": "Polling do status por Job ID"
+    },
+    {
+      "from": "worker-bgc",
+      "to": "mongo-bgc",
+      "label": "Lê dados dos processos"
+    },
+    {
+      "from": "worker-bgc",
+      "to": "postgres-bgc",
+      "label": "Lê/escreve metadados"
+    },
+    {
+      "from": "worker-bgc",
+      "to": "process-analysis-api",
+      "label": "Publica mensagem do job"
+    },
+    {
+      "from": "process-analysis-api",
+      "to": "rabbitmq",
+      "label": "Enqueue job"
+    },
+    {
+      "from": "rabbitmq",
+      "to": "analysis-worker",
+      "label": "Consome jobs"
+    },
+    {
+      "from": "analysis-worker",
+      "to": "postgres-ia",
+      "label": "Persiste resultados"
+    },
+    {
+      "from": "analysis-worker",
+      "to": "langfuse",
+      "label": "Tracing LLM"
+    },
+    {
+      "from": "analysis-worker",
+      "to": "openai-batch",
+      "label": "HTTP 202 accepted"
+    },
+    {
+      "from": "openai-batch",
+      "to": "analysis-worker",
+      "label": "Callback com resultado"
+    }
+  ],
+  "layout": {}
+}
