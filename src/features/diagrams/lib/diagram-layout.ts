@@ -4,11 +4,13 @@ import type {
   NetrinDiagramLayout,
 } from '#/features/diagrams/schema/netrin-diagram.types'
 
+import { refineCardLayout } from '#/features/diagrams/lib/diagram-integration-layout'
+
 export const DIAGRAM_CARD_WIDTH = 208
 /** Altura usada no layout — deve bater com o card no canvas (título + 2 linhas + tech). */
 export const DIAGRAM_CARD_HEIGHT = 124
-const GAP_Y = 52
-const COLUMN_GAP = 88
+export const GAP_Y = 52
+export const COLUMN_GAP = 88
 
 const LEFT_X = 56
 const BRIDGE_X = 56 + DIAGRAM_CARD_WIDTH + COLUMN_GAP
@@ -124,10 +126,11 @@ function organizeContextDiagram(model: NetrinDiagramFile): NetrinDiagramLayout {
   const rightExternals = outside.filter(
     (element) =>
       element.category === 'external' &&
-      (element.technology?.toLowerCase().includes('saas') ||
-        element.technology?.toLowerCase().includes('openai') ||
-        element.name.toLowerCase().includes('langfuse') ||
-        element.name.toLowerCase().includes('batch')),
+      !element.name.toLowerCase().includes('langfuse') &&
+      (element.technology?.toLowerCase().includes('openai') ||
+        element.name.toLowerCase().includes('batch') ||
+        (element.technology?.toLowerCase().includes('saas') &&
+          !element.name.toLowerCase().includes('langfuse'))),
   )
 
   const leftStack = outside.filter((element) => !rightExternals.includes(element))
@@ -182,19 +185,65 @@ function organizeContextDiagram(model: NetrinDiagramFile): NetrinDiagramLayout {
     }
   })
 
-  return layout
+  return refineCardLayout(model, layout)
+}
+
+function organizeMultiBoundaryDiagram(model: NetrinDiagramFile): NetrinDiagramLayout {
+  const layout: NetrinDiagramLayout = {}
+  const pipelineY = 300
+  const step = DIAGRAM_CARD_WIDTH + COLUMN_GAP
+  let x = LEFT_X
+
+  const unbound = model.elements.filter(
+    (element) => !element.boundaryId && element.category !== 'external',
+  )
+  const persons = unbound.filter((element) => element.category === 'person')
+
+  for (const person of persons) {
+    layout[person.id] = { x, y: pipelineY }
+    x += step
+  }
+
+  for (const boundary of model.boundaries ?? []) {
+    const members = boundary.elementIds
+      .map((id) => model.elements.find((element) => element.id === id))
+      .filter((element): element is NetrinDiagramElement => Boolean(element))
+
+    members.forEach((element, index) => {
+      layout[element.id] = {
+        x: x + index * step,
+        y: pipelineY,
+      }
+    })
+
+    if (members.length > 0) {
+      x += members.length * step + COLUMN_GAP * 0.35
+    }
+  }
+
+  return refineCardLayout(model, layout)
 }
 
 export function reorganizeDiagramLayout(model: NetrinDiagramFile): NetrinDiagramLayout {
+  const hasBoundaries = (model.boundaries?.length ?? 0) > 0
+
+  if (hasBoundaries && (model.boundaries?.length ?? 0) > 1) {
+    return organizeMultiBoundaryDiagram(model)
+  }
+
   if (model.kind === 'context') {
     return organizeContextDiagram(model)
   }
 
-  if (model.relationships.length > 0) {
-    return layeredLayout(model)
+  if (model.kind === 'app' && hasBoundaries) {
+    return organizeMultiBoundaryDiagram(model)
   }
 
-  return gridFallback(model.elements)
+  if (model.relationships.length > 0) {
+    return refineCardLayout(model, layeredLayout(model))
+  }
+
+  return refineCardLayout(model, gridFallback(model.elements))
 }
 
 export function ensureOrganizedLayout(model: NetrinDiagramFile): NetrinDiagramLayout {
@@ -204,11 +253,11 @@ export function ensureOrganizedLayout(model: NetrinDiagramFile): NetrinDiagramLa
     return point && Number.isFinite(point.x) && Number.isFinite(point.y)
   })
 
+  if (complete) return refineCardLayout(model, fromFile)
+
   if (model.kind === 'context') {
     return reorganizeDiagramLayout(model)
   }
-
-  if (complete) return fromFile
 
   return reorganizeDiagramLayout(model)
 }

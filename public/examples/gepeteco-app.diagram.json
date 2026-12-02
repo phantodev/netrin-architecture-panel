@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "kind": "app",
+  "meta": {
+    "id": "gepeteco-app",
+    "name": "Gepeteco — Safe GPT (containers)",
+    "domain": "SafePartner",
+    "description": "Visão C4 Container: mesmos atores e integrações, foco em front-end, APIs e externos.",
+    "owner": "Carlos B."
+  },
+  "boundaries": [
+    {
+      "id": "boundary-safepartner",
+      "label": "SafePartner Synapse UI",
+      "elementIds": ["safe-gpt-ui"]
+    },
+    {
+      "id": "boundary-gepeteco",
+      "label": "Gepeteco",
+      "elementIds": ["gepeteco-dotnet-api", "gepeteco-python-api"]
+    }
+  ],
+  "elements": [
+    {
+      "id": "usuario-safepartner",
+      "name": "Usuário",
+      "category": "person"
+    },
+    {
+      "id": "safe-gpt-ui",
+      "name": "Safe GPT (SPA)",
+      "description": "Tela do assistente no SafePartner",
+      "category": "app",
+      "technology": "React / Vite",
+      "boundaryId": "boundary-safepartner"
+    },
+    {
+      "id": "gepeteco-dotnet-api",
+      "name": "Gepeteco Gateway",
+      "description": "API .NET — auth, roteamento, contrato com o front",
+      "category": "app",
+      "technology": ".NET",
+      "boundaryId": "boundary-gepeteco"
+    },
+    {
+      "id": "gepeteco-python-api",
+      "name": "Gepeteco Engine",
+      "description": "API Python — prompt, parsing, telemetria",
+      "category": "app",
+      "technology": "Python",
+      "boundaryId": "boundary-gepeteco"
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI API",
+      "category": "external",
+      "technology": "OpenAI"
+    },
+    {
+      "id": "langfuse",
+      "name": "Langfuse",
+      "category": "external",
+      "technology": "SaaS"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "usuario-safepartner",
+      "to": "safe-gpt-ui",
+      "label": "Usa"
+    },
+    {
+      "from": "safe-gpt-ui",
+      "to": "gepeteco-dotnet-api",
+      "label": "POST chat"
+    },
+    {
+      "from": "gepeteco-dotnet-api",
+      "to": "gepeteco-python-api",
+      "label": "Forward HTTP"
+    },
+    {
+      "from": "gepeteco-python-api",
+      "to": "openai",
+      "label": "chat.completions"
+    },
+    {
+      "from": "openai",
+      "to": "gepeteco-python-api",
+      "label": "Resposta (output, tokens)"
+    },
+    {
+      "from": "gepeteco-python-api",
+      "to": "langfuse",
+      "label": "Após resposta — log Langfuse"
+    },
+    {
+      "from": "gepeteco-python-api",
+      "to": "gepeteco-dotnet-api",
+      "label": "Resultado"
+    },
+    {
+      "from": "gepeteco-dotnet-api",
+      "to": "safe-gpt-ui",
+      "label": "JSON da resposta"
+    }
+  ],
+  "layout": {
+    "usuario-safepartner": { "x": 56, "y": 300 },
+    "safe-gpt-ui": { "x": 352, "y": 300 },
+    "gepeteco-dotnet-api": { "x": 648, "y": 300 },
+    "gepeteco-python-api": { "x": 944, "y": 300 },
+    "openai": { "x": 1264, "y": 300 },
+    "langfuse": { "x": 944, "y": 96 }
+  }
+}

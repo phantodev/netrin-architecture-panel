@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DecisionRecordsRouteImport } from './routes/decision-records'
 import { Route as DiagramsRouteImport } from './routes/diagrams'
 import { Route as IconGalleryRouteImport } from './routes/icon-gallery'
 import { Route as DiagramsIndexRouteImport } from './routes/diagrams/index'
@@ -18,6 +19,11 @@ import { Route as DiagramsDiagramIdRouteImport } from './routes/diagrams.$diagra
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DecisionRecordsRoute = DecisionRecordsRouteImport.update({
+  id: '/decision-records',
+  path: '/decision-records',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiagramsRoute = DiagramsRouteImport.update({
@@ -43,6 +49,7 @@ const DiagramsDiagramIdRoute = DiagramsDiagramIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/decision-records': typeof DecisionRecordsRoute
   '/diagrams': typeof DiagramsRouteWithChildren
   '/icon-gallery': typeof IconGalleryRoute
   '/diagrams/$diagramId': typeof DiagramsDiagramIdRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/decision-records': typeof DecisionRecordsRoute
   '/icon-gallery': typeof IconGalleryRoute
   '/diagrams/$diagramId': typeof DiagramsDiagramIdRoute
   '/diagrams': typeof DiagramsIndexRoute
@@ -57,6 +65,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/decision-records': typeof DecisionRecordsRoute
   '/diagrams': typeof DiagramsRouteWithChildren
   '/icon-gallery': typeof IconGalleryRoute
   '/diagrams/$diagramId': typeof DiagramsDiagramIdRoute
@@ -65,12 +74,23 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/diagrams' | '/icon-gallery' | '/diagrams/$diagramId' | '/diagrams/'
+    | '/'
+    | '/decision-records'
+    | '/diagrams'
+    | '/icon-gallery'
+    | '/diagrams/$diagramId'
+    | '/diagrams/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/icon-gallery' | '/diagrams/$diagramId' | '/diagrams'
+  to:
+    | '/'
+    | '/decision-records'
+    | '/icon-gallery'
+    | '/diagrams/$diagramId'
+    | '/diagrams'
   id:
     | '__root__'
     | '/'
+    | '/decision-records'
     | '/diagrams'
     | '/icon-gallery'
     | '/diagrams/$diagramId'
@@ -79,6 +99,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DecisionRecordsRoute: typeof DecisionRecordsRoute
   DiagramsRoute: typeof DiagramsRouteWithChildren
   IconGalleryRoute: typeof IconGalleryRoute
 }
@@ -90,6 +111,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/decision-records': {
+      id: '/decision-records'
+      path: '/decision-records'
+      fullPath: '/decision-records'
+      preLoaderRoute: typeof DecisionRecordsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/diagrams': {
@@ -139,6 +167,7 @@ const DiagramsRouteWithChildren = DiagramsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DecisionRecordsRoute: DecisionRecordsRoute,
   DiagramsRoute: DiagramsRouteWithChildren,
   IconGalleryRoute: IconGalleryRoute,
 }

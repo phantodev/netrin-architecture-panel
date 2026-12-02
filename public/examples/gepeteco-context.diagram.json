@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "context",
+  "meta": {
+    "id": "gepeteco-context",
+    "name": "Gepeteco — Safe GPT",
+    "domain": "SafePartner",
+    "description": "Fluxo do Safe GPT: front-end SafePartner, APIs .NET e Python, OpenAI e observabilidade no Langfuse.",
+    "owner": "Carlos B."
+  },
+  "boundaries": [
+    {
+      "id": "boundary-safepartner",
+      "label": "SafePartner",
+      "elementIds": ["safe-gpt"]
+    },
+    {
+      "id": "boundary-netrin",
+      "label": "Netrin (Gepeteco)",
+      "elementIds": ["gepeteco-dotnet-api", "gepeteco-python-api"]
+    }
+  ],
+  "elements": [
+    {
+      "id": "usuario-safepartner",
+      "name": "Usuário SafePartner",
+      "description": "Operador que interage com o assistente",
+      "category": "person"
+    },
+    {
+      "id": "safe-gpt",
+      "name": "Safe GPT",
+      "description": "Aplicação front-end do assistente Gepeteco",
+      "category": "app",
+      "technology": "React",
+      "boundaryId": "boundary-safepartner"
+    },
+    {
+      "id": "gepeteco-dotnet-api",
+      "name": "Gepeteco API (.NET)",
+      "description": "Gateway e roteamento para o motor Python",
+      "category": "app",
+      "technology": ".NET",
+      "boundaryId": "boundary-netrin"
+    },
+    {
+      "id": "gepeteco-python-api",
+      "name": "Gepeteco API (Python)",
+      "description": "Orquestração LLM, métricas de input/output e custo",
+      "category": "app",
+      "technology": "Python",
+      "boundaryId": "boundary-netrin"
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "description": "Modelo de linguagem (prompt e completion)",
+      "category": "external",
+      "technology": "OpenAI"
+    },
+    {
+      "id": "langfuse",
+      "name": "Langfuse",
+      "description": "Armazenamento de traces e logs de LLM",
+      "category": "external",
+      "technology": "SaaS"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "usuario-safepartner",
+      "to": "safe-gpt",
+      "label": "Envia pergunta / contexto"
+    },
+    {
+      "from": "safe-gpt",
+      "to": "gepeteco-dotnet-api",
+      "label": "HTTP — requisição do chat"
+    },
+    {
+      "from": "gepeteco-dotnet-api",
+      "to": "gepeteco-python-api",
+      "label": "Encaminha para processamento"
+    },
+    {
+      "from": "gepeteco-python-api",
+      "to": "openai",
+      "label": "Chamada LLM"
+    },
+    {
+      "from": "openai",
+      "to": "gepeteco-python-api",
+      "label": "Resposta (output, tokens, custo)"
+    },
+    {
+      "from": "gepeteco-python-api",
+      "to": "langfuse",
+      "label": "Após resposta — log Langfuse"
+    },
+    {
+      "from": "gepeteco-python-api",
+      "to": "gepeteco-dotnet-api",
+      "label": "Retorna resultado"
+    },
+    {
+      "from": "gepeteco-dotnet-api",
+      "to": "safe-gpt",
+      "label": "Resposta ao front-end"
+    }
+  ],
+  "layout": {
+    "usuario-safepartner": { "x": 56, "y": 300 },
+    "safe-gpt": { "x": 352, "y": 300 },
+    "gepeteco-dotnet-api": { "x": 648, "y": 300 },
+    "gepeteco-python-api": { "x": 944, "y": 300 },
+    "openai": { "x": 1264, "y": 300 },
+    "langfuse": { "x": 944, "y": 96 }
+  }
+}

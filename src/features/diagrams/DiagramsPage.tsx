@@ -9,7 +9,7 @@ import {
   Table,
 } from '@heroui/react'
 import { Link } from '@tanstack/react-router'
-import { Download, Layers3, MoreHorizontal, Search } from 'lucide-react'
+import { Layers3, MoreHorizontal, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { CreateDiagramMenu } from '#/features/diagrams/CreateDiagramMenu'
@@ -86,10 +86,6 @@ export function DiagramsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline">
-            <Download className="size-4" />
-            Import
-          </Button>
           <CreateDiagramMenu />
         </div>
       </header>

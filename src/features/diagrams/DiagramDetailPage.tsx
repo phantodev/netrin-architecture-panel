@@ -4,6 +4,10 @@ import { ChevronRight, GitBranch, Layers3 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { ContextDiagramCanvas } from '#/features/diagrams/canvas/ContextDiagramCanvas'
+import { DiagramViewModeTabs } from '#/features/diagrams/canvas/DiagramViewModeTabs'
+import { DirectionDiagramCanvas } from '#/features/diagrams/canvas/DirectionDiagramCanvas'
+import { IsometricDiagramCanvas } from '#/features/diagrams/canvas/isometric/IsometricDiagramCanvas'
+import type { DiagramViewMode } from '#/features/diagrams/types/diagram-view-mode'
 import {
   getStoredDiagram,
   updateDiagramLayout,
@@ -14,6 +18,7 @@ export function DiagramDetailPage() {
   const { diagramId } = useParams({ from: '/diagrams/$diagramId' })
   const [diagram, setDiagram] = useState<StoredDiagram | null>(null)
   const [loaded, setLoaded] = useState(false)
+  const [viewMode, setViewMode] = useState<DiagramViewMode>('basic')
 
   useEffect(() => {
     setDiagram(getStoredDiagram(diagramId))
@@ -74,7 +79,8 @@ export function DiagramDetailPage() {
           </Chip>
         </div>
 
-        <motionlessActions className="flex items-center gap-2">
+        <motionlessActions className="flex flex-wrap items-center gap-2">
+          <DiagramViewModeTabs value={viewMode} onChange={setViewMode} />
           <Button size="sm" variant="secondary" isDisabled>
             <GitBranch className="size-4" />
             Flows
@@ -92,11 +98,21 @@ export function DiagramDetailPage() {
       </header>
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <ContextDiagramCanvas
-          model={diagram.model}
-          layout={diagram.layout}
-          onLayoutChange={handleLayoutChange}
-        />
+        {viewMode === 'basic' ? (
+          <ContextDiagramCanvas
+            model={diagram.model}
+            layout={diagram.layout}
+            onLayoutChange={handleLayoutChange}
+          />
+        ) : null}
+        {viewMode === 'direction' ? <DirectionDiagramCanvas model={diagram.model} /> : null}
+        {viewMode === 'isometric' ? (
+          <IsometricDiagramCanvas
+            model={diagram.model}
+            layout={diagram.layout}
+            instanceId={diagram.index.id}
+          />
+        ) : null}
       </div>
 
       <h2 className="sr-only">Legenda do canvas</h2>
@@ -105,7 +121,11 @@ export function DiagramDetailPage() {
         className="pointer-events-none absolute bottom-4 start-1/2 z-40 hidden max-w-[min(42rem,calc(100%-12rem))] -translate-x-1/2 text-balance rounded-full border border-white/10 bg-black/35 px-4 py-1.5 text-center text-[11px] leading-snug text-white/60 backdrop-blur-sm lg:block"
       >
         <Layers3 className="mb-px mr-1 inline size-3 align-text-bottom" aria-hidden />
-        Arraste os cards para ajustar o layout (somente visual)
+        {viewMode === 'basic'
+          ? 'Arraste os cards para ajustar o layout (somente visual)'
+          : viewMode === 'isometric'
+            ? 'Modo isométrico · arraste os ícones com snap na grade'
+            : 'Modo direção · sequência conforme a ordem das relações no JSON'}
         <span className="mx-1.5 text-white/35" aria-hidden>
           ·
         </span>
