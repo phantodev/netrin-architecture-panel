@@ -32,6 +32,6 @@ export const mainNavItems: NavItem[] = [
   { id: 'drafts', label: 'Drafts', icon: FilePenLine },
   { id: 'decision-records', label: 'Decision records', icon: Scale },
   { id: 'ownership-teams', label: 'Ownership teams', icon: Users },
-  { id: 'technologies', label: 'Technologies', icon: GitBranch },
+  { id: 'icon-gallery', label: 'Icon gallery', icon: GitBranch, to: '/icon-gallery' },
   { id: 'history', label: 'History', icon: Clock },
 ]
